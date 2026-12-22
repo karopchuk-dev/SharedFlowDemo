@@ -15,6 +15,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.masters.sharedflowdemo.ui.theme.SharedFlowDemoTheme
 import kotlinx.coroutines.flow.SharedFlow
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,12 +58,18 @@ fun MainScreen(
         mutableStateOf(arrayListOf<Int>())
     }
 
-    LaunchedEffect(sharedFlow) {
-        sharedFlow.collect { value ->
-            println("Collecting $value")
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-            messages = ArrayList(messages).apply {
-                add(value)
+    LaunchedEffect(sharedFlow, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(
+            Lifecycle.State.STARTED
+        ) {
+            sharedFlow.collect { value ->
+                println("Collecting $value")
+
+                messages = ArrayList(messages).apply {
+                    add(value)
+                }
             }
         }
     }
