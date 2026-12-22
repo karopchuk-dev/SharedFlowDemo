@@ -57,6 +57,8 @@ fun MainScreen(
 
     LaunchedEffect(sharedFlow) {
         sharedFlow.collect { value ->
+            println("Collecting $value")
+
             messages = ArrayList(messages).apply {
                 add(value)
             }
